@@ -1,146 +1,57 @@
-# 🛒 E-Commerce Customer Segmentation (RFM Analysis)
+# E-Commerce Customer Segmentation (RFM Analysis)
 
-## 📌 Project Overview
-This project focuses on segmenting e-commerce customers using **RFM Analysis (Recency, Frequency, and Monetary Value)**. It uses transactional retail data to identify customer purchasing behavior and group customers into meaningful segments.
+## Project status
+This repository includes a runnable end-to-end pipeline for the **official UCI Online Retail dataset**. The small CSV/Excel preview files are clearly marked as illustrative only; they are not presented as the full UCI dataset or as final business findings. Run the pipeline to generate the complete customer-level RFM score table, K-Means clusters, visualizations, Excel workbook, and evidence-based recommendation from all available source transactions.
 
-The analysis helps businesses understand customer value, improve customer retention, create targeted marketing campaigns, and increase customer loyalty.
+## Dataset
+- **Source:** UCI Machine Learning Repository — Online Retail (Dataset 352)
+- **Publisher/creator:** UCI Machine Learning Repository / Daqing Chen
+- **Period:** 1 December 2010 to 9 December 2011
+- **Source size:** 541,909 transaction rows
+- **License:** CC BY 4.0
+- **Citation:** Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33
+- **Dataset page:** https://archive.ics.uci.edu/dataset/352/online+retail
 
-## 🎯 Project Objectives
-- Analyze customer purchasing behavior.
-- Calculate Recency, Frequency, and Monetary scores.
-- Identify valuable and inactive customers.
-- Segment customers into meaningful groups.
-- Apply K-Means clustering to identify customer patterns.
-- Develop data-driven marketing recommendations.
+## Deliverables
+1. Full customer-level RFM scores: `outputs/customer_rfm_scores_and_segments.csv`
+2. Business-readable segments: Champions, Loyal Customers, New / Promising, At-Risk, Lost, Potential Loyalists
+3. K-Means cluster assignments and visualizations: `visuals/`
+4. Segment summary: `outputs/segment_summary.csv`
+5. Excel analysis workbook: `outputs/RFM_Full_Analysis.xlsx`
+6. One-page campaign recommendation: `outputs/one_page_marketing_recommendation.md`
 
-## 📂 Dataset
-**Dataset:** UCI Online Retail Dataset
-
-**Source:** https://archive.ics.uci.edu/dataset/352/online+retail
-
-- 541,909 original transaction records.
-- Transaction dates: December 2010 – December 2011.
-- Includes invoice numbers, product details, quantities, prices, customer IDs, and countries.
-- Currency: GBP.
-
-## 🛠️ Tools & Technologies
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Matplotlib
-- Excel
-- K-Means Clustering
-- RFM Analysis
-
-## 📊 Methodology
-
-### 1. Data Cleaning
-- Removed missing Customer IDs.
-- Removed cancelled transactions.
-- Removed invalid dates.
-- Excluded zero and negative quantities and prices.
-- Handled data type inconsistencies.
-
-### 2. RFM Analysis
-Three customer metrics were calculated:
-
-| Metric | Meaning |
-|---|---|
-| Recency | How recently a customer purchased |
-| Frequency | How often a customer purchased |
-| Monetary | Total amount spent by a customer |
-
-### 3. RFM Scoring
-Customers receive scores from 1 to 5 for each metric. Recency scoring is reversed so that a higher score indicates a more recent purchase.
-
-### 4. Customer Segmentation
-Customers are grouped into the following categories:
-
-- Champions
-- Loyal Customers
-- New / Promising
-- At-Risk
-- Lost
-- Potential Loyalists
-
-### 5. K-Means Clustering
-K-Means clustering is applied to transformed and standardized RFM values to identify customer purchasing patterns.
-
-## 📈 Project Deliverables
-- Customer-level RFM score table.
-- Customer segmentation.
-- K-Means cluster assignments.
-- Customer segment visualizations.
-- Excel analysis workbook.
-- One-page marketing recommendation.
-
-## 💡 Business Recommendations
-- **Champions:** Reward loyal customers with exclusive offers and VIP benefits.
-- **Loyal Customers:** Encourage repeat purchases through cross-selling.
-- **At-Risk Customers:** Launch personalized win-back campaigns.
-- **Lost Customers:** Use targeted reactivation campaigns.
-- **New / Promising Customers:** Encourage second purchases through personalized offers.
-- **Potential Loyalists:** Build loyalty through relevant product recommendations.
-
-## ⚙️ How to Run the Project
-
-Clone the repository:
-
+## Run locally
 ```bash
-git clone https://github.com/YOUR-USERNAME/ecommerce-customer-segmentation-rfm-analysis.git
-```
-
-Navigate to the project folder:
-
-```bash
-cd ecommerce-customer-segmentation-rfm-analysis
-```
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Run the analysis:
-
-```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux:
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python run_rfm_analysis.py
 ```
+The script downloads the official workbook automatically. If the download is blocked, manually download `Online Retail.xlsx` from the UCI dataset page and place it at `data/Online_Retail.xlsx`, then rerun.
 
-The script downloads the official UCI dataset if it is not already available locally and generates the full analysis outputs.
+## Method
+- Exclude missing customer IDs, cancellation invoices (InvoiceNo begins with C), invalid dates, non-positive quantities, and non-positive unit prices.
+- Monetary = Quantity × UnitPrice, summed by customer (GBP).
+- Recency = days since the last purchase, measured against the day after the latest transaction date.
+- Frequency = distinct invoice count.
+- R, F, and M are scored into quintiles from 1 to 5. Recency is reversed so 5 means most recent.
+- Segment names are assigned using explicit RFM score rules.
+- K-Means is an independent pattern check using log1p-transformed and standardized RFM variables; the script searches k=2..6 using a sampled silhouette score.
 
-## 📁 Project Structure
+## Quality checks and known limitations
+- The pipeline checks required columns and fails with an actionable message if the source is missing.
+- Ranking before `qcut` prevents duplicate quantile-edge errors from tied RFM values.
+- Currency is GBP because that is the source dataset's unit price currency.
+- Cluster numbers are arbitrary identifiers, not business segment names.
+- RFM segment labels and K-Means clusters are not the same thing.
+- Historical revenue is not a forecast; campaign impact must be tested with a randomized holdout.
+- The included `transaction_sample_preview.csv` and preview workbook are for reviewing layout only, not for final project conclusions.
 
-```text
-ecommerce-customer-segmentation-rfm-analysis/
-│
-├── data/
-│   └── transaction_sample_preview.csv
-│
-├── outputs/
-│   └── rfm_preview_illustrative.csv
-│
-├── visuals/
-│   └── segment_counts_preview.png
-│
-├── RFM_Customer_Segmentation_Preview.xlsx
-├── run_rfm_analysis.py
-├── requirements.txt
-└── README.md
-```
-
-Full-dataset outputs are generated in the `outputs/` and `visuals/` folders when the Python pipeline runs.
-
-## ⚠️ Important Note
-The included preview files contain illustrative sample transactions, not the complete UCI dataset analysis. Run the Python pipeline to generate the full results before presenting numerical findings as actual project results.
-
-## 👨‍💻 Author
-**Yuvraj Kumar Singh**
-
-Data Analytics Project
-
----
-
-⭐ If you find this project useful, feel free to star the repository!
+## Files
+- `data/transaction_sample_preview.csv` — small illustrative preview
+- `RFM_Customer_Segmentation_Preview.xlsx` — preview workbook with instructions
+- `outputs/rfm_preview_illustrative.csv` — illustrative preview RFM table
+- `visuals/segment_counts_preview.png` — illustrative preview chart
+- `run_rfm_analysis.py` — full production pipeline
